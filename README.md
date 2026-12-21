@@ -1,20 +1,9 @@
-# SimpleCalendar
+# SimpleCalendar — Telegram Mini App (@ksojaleniy_bot)
 
-Telegram Mini App: календарь с заметками по дням.
+Календарь с заметками внутри Telegram. Заметки сохраняются в `localStorage` и синхронизируются через `Telegram.WebApp.CloudStorage`.
 
-## Запуск на GitHub Pages
-1. Settings → Pages → Source: `main` / `/ (root)`.
-2. Открой `https://<username>.github.io/SimpleCalendar/`.
-3. Эту ссылку укажи в `WEBAPP_URL` бота.
-
-## Telegram Bot (Cloudflare Worker)
-Файл: `worker.js`
-
-Переменные окружения:
-- `BOT_TOKEN` — токен от @BotFather
-- `WEBAPP_URL` — ссылка на GitHub Pages
-- `WEBHOOK_SECRET` — любая строка (опционально)
-
-Webhook:
-```text
-https://api.telegram.org/bot<BOT_TOKEN>/setWebhook?url=https://<worker-url>/&secret_token=<WEBHOOK_SECRET>
+## Вариант A — Cloudflare Workers (рекомендуется, 0 ₽)
+1. Залей репозиторий `SimpleCalendar` в Cloudflare Workers (Connect to Git → репо `SimpleCalendar`).
+2. После деплоя открой в браузере:
+   ```text
+   https://<твой-worker>.workers.dev/setup

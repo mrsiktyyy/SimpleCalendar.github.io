@@ -3,17 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>SimpleCalendar</title>
+  <title>SimpleCalendar — @ksojaleniy_bot</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: var(--tg-theme-bg-color, #1a1917);
-      --card: var(--tg-theme-secondary-bg-color, #242220);
-      --text: var(--tg-theme-text-color, #f3f1ec);
-      --hint: var(--tg-theme-hint-color, #8a8279);
+      --bg: var(--tg-theme-bg-color, #121110);
+      --card: var(--tg-theme-secondary-bg-color, #1e1d1b);
+      --text: var(--tg-theme-text-color, #f4f2ed);
+      --hint: var(--tg-theme-hint-color, #8d8982);
       --accent: var(--tg-theme-button-color, #de7a5a);
       --accent-text: var(--tg-theme-button-text-color, #ffffff);
       --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --glow: rgba(222, 122, 90, 0.22);
     }
 
     * {
@@ -32,10 +34,73 @@
       -webkit-font-smoothing: antialiased;
     }
 
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(480px 280px at 50% -10%, var(--glow), transparent 70%),
+        radial-gradient(360px 240px at 100% 100%, rgba(90, 120, 222, 0.08), transparent 70%);
+    }
+
     .app {
+      position: relative;
       max-width: 520px;
       margin: 0 auto;
-      padding: 12px 14px calc(20px + env(safe-area-inset-bottom));
+      padding: 14px 14px calc(24px + env(safe-area-inset-bottom));
+    }
+
+    .hero {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .hero__hello {
+      font-size: 13px;
+      color: var(--hint);
+      margin-bottom: 3px;
+    }
+
+    .hero__title {
+      font-size: 24px;
+      font-weight: 760;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--hint);
+      white-space: nowrap;
+      margin-top: 2px;
+    }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #30d158;
+      box-shadow: 0 0 8px rgba(48, 209, 88, 0.6);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 14px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
+      backdrop-filter: blur(16px);
     }
 
     .topbar {
@@ -43,14 +108,19 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .month-title {
-      font-size: 22px;
-      font-weight: 750;
-      letter-spacing: -0.025em;
-      line-height: 1.1;
+      font-size: 19px;
+      font-weight: 720;
+      letter-spacing: -0.02em;
+    }
+
+    .month-sub {
+      font-size: 11.5px;
+      color: var(--hint);
+      margin-top: 2px;
     }
 
     .nav {
@@ -60,13 +130,13 @@
     }
 
     .nav button, .today-btn {
-      height: 38px;
+      height: 36px;
       border-radius: 12px;
-      background: var(--card);
+      background: rgba(255, 255, 255, 0.04);
       border: 1px solid var(--border);
       color: var(--text);
-      font-size: 15px;
-      font-weight: 600;
+      font-size: 14px;
+      font-weight: 650;
       cursor: pointer;
       display: grid;
       place-items: center;
@@ -74,19 +144,20 @@
     }
 
     .nav button {
-      width: 38px;
+      width: 36px;
       font-size: 20px;
+      line-height: 1;
     }
 
     .today-btn {
-      padding: 0 12px;
-      font-size: 13px;
+      padding: 0 11px;
+      font-size: 12.5px;
       color: var(--hint);
     }
 
     .nav button:active, .today-btn:active {
-      transform: scale(0.93);
-      background: #2f2d2a;
+      transform: scale(0.92);
+      background: rgba(255, 255, 255, 0.09);
     }
 
     .weekdays, .days {
@@ -101,26 +172,27 @@
 
     .weekday {
       text-align: center;
-      font-size: 11.5px;
-      font-weight: 650;
+      font-size: 11px;
+      font-weight: 700;
       color: var(--hint);
       padding: 4px 0;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
     }
 
     .weekday.weekend {
-      color: #b86b56;
+      color: #c87a63;
     }
 
     .day {
       aspect-ratio: 1 / 1;
-      border-radius: 13px;
-      background: var(--card);
-      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid transparent;
       color: var(--text);
       font-size: 15px;
       font-weight: 550;
+      font-variant-numeric: tabular-nums;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -135,23 +207,24 @@
     }
 
     .day--other {
-      opacity: 0.3;
+      opacity: 0.28;
     }
 
     .day--weekend {
-      color: #e0917c;
+      color: #eba08b;
     }
 
     .day--today {
-      background: var(--accent);
+      background: linear-gradient(135deg, var(--accent), #f09a76);
       color: var(--accent-text);
       border-color: transparent;
-      font-weight: 750;
+      font-weight: 760;
+      box-shadow: 0 8px 22px var(--glow);
     }
 
     .day--selected {
       border-color: var(--accent);
-      box-shadow: 0 0 0 2px var(--accent);
+      box-shadow: 0 0 0 2px var(--accent), 0 8px 20px var(--glow);
     }
 
     .day--has-note::after {
@@ -169,10 +242,10 @@
     }
 
     .panel {
-      margin-top: 16px;
+      margin-top: 12px;
       padding: 14px;
       border-radius: 18px;
-      background: var(--card);
+      background: rgba(255, 255, 255, 0.035);
       border: 1px solid var(--border);
       animation: slideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
@@ -186,7 +259,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 10px;
+      gap: 8px;
+      margin-bottom: 9px;
     }
 
     .panel__date {
@@ -194,26 +268,22 @@
       font-weight: 700;
     }
 
-    .panel__clear {
-      font-size: 12.5px;
-      color: var(--hint);
+    .panel__del {
+      font-size: 12px;
+      color: #ff6b6b;
       background: none;
       border: none;
       cursor: pointer;
       padding: 4px 6px;
     }
 
-    .panel__clear:active {
-      opacity: 0.6;
-    }
-
     .panel textarea {
       width: 100%;
-      min-height: 86px;
-      padding: 10px 12px;
-      border-radius: 12px;
+      min-height: 92px;
+      padding: 11px 12px;
+      border-radius: 13px;
       border: 1px solid var(--border);
-      background: rgba(0, 0, 0, 0.25);
+      background: rgba(0, 0, 0, 0.28);
       color: var(--text);
       font: inherit;
       font-size: 15px;
@@ -224,80 +294,129 @@
 
     .panel textarea:focus {
       border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--glow);
+    }
+
+    .panel__actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
     }
 
     .save-btn {
-      margin-top: 10px;
-      width: 100%;
+      flex: 1;
       padding: 12px;
       border-radius: 13px;
       border: none;
-      background: var(--accent);
+      background: linear-gradient(135deg, var(--accent), #f09a76);
       color: var(--accent-text);
       font-size: 15px;
-      font-weight: 700;
+      font-weight: 720;
       cursor: pointer;
     }
 
     .save-btn:active {
       transform: scale(0.98);
-      opacity: 0.9;
+    }
+
+    .cancel-btn {
+      padding: 12px 14px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--hint);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .hint-row {
+      margin-top: 12px;
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--hint);
     }
   </style>
 </head>
 <body>
   <div class="app">
-    <div class="topbar">
-      <div class="month-title" id="monthTitle">—</div>
-      <div class="nav">
-        <button class="today-btn" id="todayBtn" aria-label="Сегодня">Сегодня</button>
-        <button id="prevBtn" aria-label="Предыдущий месяц">‹</button>
-        <button id="nextBtn" aria-label="Следующий месяц">›</button>
+    <div class="hero">
+      <div>
+        <div class="hero__hello" id="helloText">SimpleCalendar</div>
+        <div class="hero__title">Календарь</div>
+      </div>
+      <div class="sync-pill" id="syncPill">
+        <span class="sync-dot"></span>
+        <span id="syncText">Синхронизация</span>
       </div>
     </div>
 
-    <div class="weekdays" id="weekdays"></div>
-    <div class="days" id="days"></div>
-
-    <div class="panel" id="panel" hidden>
-      <div class="panel__head">
-        <div class="panel__date" id="panelDate">—</div>
-        <button class="panel__clear" id="clearBtn">Очистить</button>
+    <div class="card">
+      <div class="topbar">
+        <div>
+          <div class="month-title" id="monthTitle">—</div>
+          <div class="month-sub" id="monthSub">—</div>
+        </div>
+        <div class="nav">
+          <button class="today-btn" id="todayBtn" type="button">Сегодня</button>
+          <button id="prevBtn" type="button" aria-label="Предыдущий месяц">‹</button>
+          <button id="nextBtn" type="button" aria-label="Следующий месяц">›</button>
+        </div>
       </div>
-      <textarea id="noteInput" placeholder="Заметка на этот день..."></textarea>
-      <button class="save-btn" id="saveBtn">Сохранить</button>
+
+      <div class="weekdays" id="weekdays"></div>
+      <div class="days" id="days"></div>
+
+      <div class="panel" id="panel" hidden>
+        <div class="panel__head">
+          <div class="panel__date" id="panelDate">—</div>
+          <button class="panel__del" id="deleteBtn" type="button">Удалить</button>
+        </div>
+        <textarea id="noteInput" placeholder="Заметка, задача или событие на этот день..."></textarea>
+        <div class="panel__actions">
+          <button class="save-btn" id="saveBtn" type="button">Сохранить</button>
+          <button class="cancel-btn" id="cancelBtn" type="button">Закрыть</button>
+        </div>
+      </div>
     </div>
+
+    <div class="hint-row">Свайп влево/вправо — переключение месяцев</div>
   </div>
 
   <script>
-    const tg = window.Telegram && window.Telegram.WebApp;
+    var tg = window.Telegram && window.Telegram.WebApp;
+
     if (tg) {
       try {
         tg.ready();
         tg.expand();
-        if (tg.setHeaderColor) tg.setHeaderColor("#1a1917");
-        if (tg.setBackgroundColor) tg.setBackgroundColor("#1a1917");
+        if (tg.setHeaderColor) tg.setHeaderColor("#121110");
+        if (tg.setBackgroundColor) tg.setBackgroundColor("#121110");
         if (tg.enableClosingConfirmation) tg.enableClosingConfirmation();
       } catch (e) {}
     }
 
-    const STORAGE_KEY = "simple_calendar_notes_v1";
-    const WEEKDAYS = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
-    const MONTHS = [
+    var STORAGE_KEY = "simple_calendar_notes_v2";
+    var WEEKDAYS = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
+    var MONTHS = [
       "Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
       "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"
     ];
 
-    let view = new Date();
+    var notes = loadNotes();
+    var view = new Date();
     view.setDate(1);
-    let selectedDate = null;
+    var selectedDate = null;
 
-    const daysEl = document.getElementById("days");
-    const weekdaysEl = document.getElementById("weekdays");
-    const monthTitleEl = document.getElementById("monthTitle");
-    const panelEl = document.getElementById("panel");
-    const panelDateEl = document.getElementById("panelDate");
-    const noteInput = document.getElementById("noteInput");
+    var daysEl = document.getElementById("days");
+    var weekdaysEl = document.getElementById("weekdays");
+    var monthTitleEl = document.getElementById("monthTitle");
+    var monthSubEl = document.getElementById("monthSub");
+    var panelEl = document.getElementById("panel");
+    var panelDateEl = document.getElementById("panelDate");
+    var noteInput = document.getElementById("noteInput");
+    var helloTextEl = document.getElementById("helloText");
+    var syncTextEl = document.getElementById("syncText");
 
     function haptic(type) {
       try {
@@ -311,17 +430,17 @@
     function loadNotes() {
       try {
         return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-      } catch {
+      } catch (e) {
         return {};
       }
     }
 
-    function saveNotes(notes) {
+    function persistLocal() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
     }
 
     function dateKey(y, m, d) {
-      return `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+      return y + "-" + String(m + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0");
     }
 
     function sameDay(a, b) {
@@ -330,36 +449,53 @@
         && a.getDate() === b.getDate();
     }
 
+    function formatLongDate(d) {
+      return String(d.getDate()).padStart(2, "0") + " " + MONTHS[d.getMonth()] + " " + d.getFullYear();
+    }
+
     function renderWeekdays() {
       if (weekdaysEl.children.length) return;
-      WEEKDAYS.forEach((name, i) => {
-        const el = document.createElement("div");
+      WEEKDAYS.forEach(function(name, i) {
+        var el = document.createElement("div");
         el.className = "weekday" + (i >= 5 ? " weekend" : "");
         el.textContent = name;
         weekdaysEl.appendChild(el);
       });
     }
 
+    function countMonthNotes(y, m) {
+      var count = 0;
+      var prefix = y + "-" + String(m + 1).padStart(2, "0") + "-";
+      for (var k in notes) {
+        if (k.indexOf(prefix) === 0 && notes[k]) count++;
+      }
+      return count;
+    }
+
     function render() {
       renderWeekdays();
-      const y = view.getFullYear();
-      const m = view.getMonth();
-      monthTitleEl.textContent = `${MONTHS[m]} ${y}`;
+      var y = view.getFullYear();
+      var m = view.getMonth();
+      monthTitleEl.textContent = MONTHS[m] + " " + y;
+
+      var count = countMonthNotes(y, m);
+      monthSubEl.textContent = count
+        ? "Заметок в месяце: " + count
+        : "Заметок пока нет";
 
       daysEl.innerHTML = "";
 
-      const first = new Date(y, m, 1);
-      let startDow = first.getDay() - 1;
+      var first = new Date(y, m, 1);
+      var startDow = first.getDay() - 1;
       if (startDow < 0) startDow = 6;
 
-      const daysInMonth = new Date(y, m + 1, 0).getDate();
-      const daysInPrev = new Date(y, m, 0).getDate();
-      const today = new Date();
-      const notes = loadNotes();
+      var daysInMonth = new Date(y, m + 1, 0).getDate();
+      var daysInPrev = new Date(y, m, 0).getDate();
+      var today = new Date();
 
-      for (let i = 0; i < 42; i++) {
-        const idx = i - startDow;
-        let dayNum, dateY, dateM, isOther;
+      for (var i = 0; i < 42; i++) {
+        var idx = i - startDow;
+        var dayNum, dateY, dateM, isOther;
 
         if (idx < 0) {
           dayNum = daysInPrev + idx + 1;
@@ -378,102 +514,161 @@
           isOther = false;
         }
 
-        const btn = document.createElement("button");
+        var btn = document.createElement("button");
         btn.type = "button";
         btn.className = "day";
         if (isOther) btn.classList.add("day--other");
 
-        const dateObj = new Date(dateY, dateM, dayNum);
-        const dow = dateObj.getDay();
+        var dateObj = new Date(dateY, dateM, dayNum);
+        var dow = dateObj.getDay();
         if (dow === 0 || dow === 6) btn.classList.add("day--weekend");
         if (sameDay(dateObj, today)) btn.classList.add("day--today");
         if (selectedDate && sameDay(dateObj, selectedDate)) btn.classList.add("day--selected");
 
-        const key = dateKey(dateY, dateM, dayNum);
+        var key = dateKey(dateY, dateM, dayNum);
         if (notes[key]) btn.classList.add("day--has-note");
 
         btn.textContent = dayNum;
 
-        btn.addEventListener("click", () => {
-          selectedDate = dateObj;
-          if (isOther) view = new Date(dateY, dateM, 1);
-          haptic("select");
-          render();
-          openPanel(dateY, dateM, dayNum);
-        });
+        (function(obj, ky, other, ty, tm) {
+          btn.addEventListener("click", function() {
+            selectedDate = obj;
+            if (other) view = new Date(ty, tm, 1);
+            haptic("select");
+            render();
+            openPanel(obj);
+          });
+        })(dateObj, key, isOther, dateY, dateM);
 
         daysEl.appendChild(btn);
       }
     }
 
-    function openPanel(y, m, d) {
-      const key = dateKey(y, m, d);
-      const notes = loadNotes();
+    function openPanel(dateObj) {
+      var key = dateKey(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
       panelEl.hidden = false;
-      panelDateEl.textContent =
-        `${String(d).padStart(2, "0")}.${String(m + 1).padStart(2, "0")}.${y}`;
+      panelDateEl.textContent = formatLongDate(dateObj);
       noteInput.value = notes[key] || "";
-      requestAnimationFrame(() => {
+      var hasNote = !!notes[key];
+      document.getElementById("deleteBtn").style.display = hasNote ? "inline-block" : "none";
+      requestAnimationFrame(function() {
         panelEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
       });
     }
 
-    document.getElementById("prevBtn").addEventListener("click", () => {
+    function saveCurrentNote() {
+      if (!selectedDate) return;
+      var key = dateKey(
+        selectedDate.getFullYear(),
+        selectedDate.getMonth(),
+        selectedDate.getDate()
+      );
+      var val = noteInput.value.trim();
+
+      if (val) {
+        notes[key] = val;
+        if (tg && tg.CloudStorage && tg.CloudStorage.setItem) {
+          tg.CloudStorage.setItem("note_" + key, val, function() {});
+        }
+      } else {
+        delete notes[key];
+        if (tg && tg.CloudStorage && tg.CloudStorage.removeItem) {
+          tg.CloudStorage.removeItem("note_" + key, function() {});
+        }
+      }
+
+      persistLocal();
+      haptic("success");
+      render();
+      if (val) {
+        syncTextEl.textContent = "Сохранено";
+      }
+    }
+
+    function syncFromCloud() {
+      if (!tg || !tg.CloudStorage || !tg.CloudStorage.getKeys) {
+        syncTextEl.textContent = "Локально";
+        return;
+      }
+      syncTextEl.textContent = "Синхронизация…";
+      tg.CloudStorage.getKeys(function(err, keys) {
+        if (err || !keys) {
+          syncTextEl.textContent = "Локально";
+          return;
+        }
+        var noteKeys = keys.filter(function(k) { return k.indexOf("note_") === 0; });
+        if (!noteKeys.length) {
+          syncTextEl.textContent = "Telegram Cloud";
+          return;
+        }
+        var pending = noteKeys.length;
+        noteKeys.forEach(function(fullKey) {
+          tg.CloudStorage.getItem(fullKey, function(e, val) {
+            if (!e && val) {
+              notes[fullKey.slice(5)] = val;
+            }
+            pending--;
+            if (pending === 0) {
+              persistLocal();
+              render();
+              syncTextEl.textContent = "Telegram Cloud";
+              if (selectedDate) {
+                var k = dateKey(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate());
+                noteInput.value = notes[k] || "";
+              }
+            }
+          });
+        });
+      });
+    }
+
+    document.getElementById("prevBtn").addEventListener("click", function() {
       view.setMonth(view.getMonth() - 1);
       haptic("tap");
       render();
     });
 
-    document.getElementById("nextBtn").addEventListener("click", () => {
+    document.getElementById("nextBtn").addEventListener("click", function() {
       view.setMonth(view.getMonth() + 1);
       haptic("tap");
       render();
     });
 
-    document.getElementById("todayBtn").addEventListener("click", () => {
-      const now = new Date();
+    document.getElementById("todayBtn").addEventListener("click", function() {
+      var now = new Date();
       view = new Date(now.getFullYear(), now.getMonth(), 1);
       selectedDate = now;
       haptic("tap");
       render();
-      openPanel(now.getFullYear(), now.getMonth(), now.getDate());
+      openPanel(now);
     });
 
-    document.getElementById("saveBtn").addEventListener("click", () => {
-      if (!selectedDate) return;
-      const key = dateKey(
-        selectedDate.getFullYear(),
-        selectedDate.getMonth(),
-        selectedDate.getDate()
-      );
-      const notes = loadNotes();
-      const val = noteInput.value.trim();
-      if (val) notes[key] = val;
-      else delete notes[key];
-      saveNotes(notes);
-      haptic("success");
+    document.getElementById("saveBtn").addEventListener("click", saveCurrentNote);
+    document.getElementById("cancelBtn").addEventListener("click", function() {
+      panelEl.hidden = true;
+      selectedDate = null;
       render();
     });
 
-    document.getElementById("clearBtn").addEventListener("click", () => {
+    document.getElementById("deleteBtn").addEventListener("click", function() {
       noteInput.value = "";
-      document.getElementById("saveBtn").click();
+      saveCurrentNote();
+      panelEl.hidden = true;
     });
 
-    let touchStartX = 0;
-    let touchStartY = 0;
-    document.addEventListener("touchstart", (e) => {
-      const t = e.changedTouches[0];
+    var touchStartX = 0;
+    var touchStartY = 0;
+    daysEl.addEventListener("touchstart", function(e) {
+      var t = e.changedTouches[0];
       touchStartX = t.clientX;
       touchStartY = t.clientY;
     }, { passive: true });
 
-    document.addEventListener("touchend", (e) => {
-      if (e.target.closest("textarea")) return;
-      const t = e.changedTouches[0];
-      const dx = t.clientX - touchStartX;
-      const dy = t.clientY - touchStartY;
-      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    daysEl.addEventListener("touchend", function(e) {
+      var t = e.changedTouches[0];
+      var dx = t.clientX - touchStartX;
+      var dy = t.clientY - touchStartY;
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.5) {
         if (dx < 0) view.setMonth(view.getMonth() + 1);
         else view.setMonth(view.getMonth() - 1);
         haptic("tap");
@@ -481,7 +676,13 @@
       }
     }, { passive: true });
 
+    if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+      var u = tg.initDataUnsafe.user;
+      helloTextEl.textContent = "Привет, " + (u.first_name || u.username || "друг") + "!";
+    }
+
     render();
+    syncFromCloud();
   </script>
 </body>
 </html>
